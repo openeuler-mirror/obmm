@@ -25,6 +25,8 @@
 #include <libgen.h>
 #include <limits.h>
 
+#include <linux/hisi_ummu.h>
+
 #include <libobmm.h>
 #include "libobmm_log.h"
 #include "vendor_adaptor.h"
@@ -33,20 +35,6 @@
 #define MAX_CONTROLLERS 8
 #define MAX_PATH 256
 #define MAX_CHAR 64
-
-enum hisi_ummu_tdev_version {
-    HISI_TDEV_INFO_V1 = 0,
-};
-
-struct hisi_ummu_tdev_info {
-    enum hisi_ummu_tdev_version ver;
-    union {
-        struct {
-            unsigned long ummu_idx_mask; // ummu_mapping mask
-            bool on_chip; // sram / dram
-        } v1;
-    };
-};
 
 struct ub_bus_ctl_node {
     int ummu_mapping;
@@ -231,7 +219,7 @@ static int init_vendor_info(int ummu_mapping, const void **vendor_info, uint16_t
         return -1;
     }
 
-    info->ver = HISI_TDEV_INFO_V1;
+    info->version = 0; /* v1 layout */
     info->v1.on_chip = true;
     info->v1.ummu_idx_mask = 1 << ummu_mapping;
     *vendor_info = info;

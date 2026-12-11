@@ -1,5 +1,8 @@
 ## Changelog
 
+### Version 1.2.1
+- libobmm: take `struct hisi_ummu_tdev_info` from the kernel UAPI header `<linux/hisi_ummu.h>` instead of a private copy (no ABI change); building libobmm now needs kernel headers that provide it (OLK-6.6 commit `f8291fecc3818`)
+
 ### Version 1.2.0
 - Add libobmm-accel: multi-threaded NC-aware memory copy library (memcpy_nc_mt)
 
