@@ -29,7 +29,7 @@ OBMM (Ownership Based Memory Management) 是面向超节点环境的内核内存
 ### 环境要求
 
 - **硬件平台**：支持 Unified Bus 的 ARM64 服务器；跨节点场景需按实际拓扑完成 UB 链路与 decoder 配置。
-- **版本**：仓库当前版本为 1.2.0（见 [VERSION](VERSION)），用户态库与内核需配套使用。
+- **版本**：仓库当前版本为 1.2.1（见 [VERSION](VERSION)），用户态库与内核需配套使用。
 - **内核**：openEuler OLK-6.6 内核分支（本文档基于提交 `eb444c5` 验证），并合入 OBMM 驱动（[openEuler Kernel PR #19100](https://gitee.com/openeuler/kernel/pulls/19100)）。用户态库与内核的核心编译选项（尤其是页大小）需保持一致。
 - **内核启动参数**：按部署场景配置 `numa_remote`（预上线功能需 `numa_remote=preonline`）、`pmd_mapping`；`PAGE_SIZE=64K` 时改用 `rodata=full`。详见 [OBMM 内核模块](doc/obmm.md) 的“OBMM 部署”章节。
 - **内核配置项**：`UB_UMMU_CORE`、`UB_UBUS`、`HISI_SOC_CACHE`、`TRANSPARENT_HUGEPAGE` 必须作为内核内建配置项使能，不能通过 insmod/modprobe 加载；其中 UMMU core 以 `ummu_core_builtin.o` 内建，不存在名为 `hisi_ummu_core` 的可加载模块。真正需要额外加载的模块只有 `hisi_soc_hha`，缺失时刷 cache 返回 `-EOPNOTSUPP`，导出/导入会失败。
@@ -38,7 +38,7 @@ OBMM (Ownership Based Memory Management) 是面向超节点环境的内核内存
 
 ### 编译与安装 libobmm
 
-仓库未提供根目录构建脚本，需按组件分别编译。`libobmm.h` 依赖内核 UAPI 头文件 `<ub/obmm.h>`，请从与运行内核一致的内核源码树执行 `make headers_install INSTALL_HDR_PATH=<dir>` 安装，并在编译 libobmm 与应用时用 `-I<dir>/include` 指定。
+仓库未提供根目录构建脚本，需按组件分别编译。`libobmm.h` 依赖内核 UAPI 头文件 `<ub/obmm.h>`，libobmm 源码还依赖 `<linux/hisi_ummu.h>`（OLK-6.6 自提交 `f8291fecc3818` 起位于 uapi）；请从与运行内核一致的内核源码树执行 `make headers_install INSTALL_HDR_PATH=<dir>` 安装，并在编译 libobmm 与应用时用 `-I<dir>/include` 指定。
 
 ```sh
 cmake -S src/libobmm -B build/libobmm -DCMAKE_C_FLAGS="-I<dir>/include"

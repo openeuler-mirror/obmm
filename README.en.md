@@ -29,7 +29,7 @@ OBMM (Ownership Based Memory Management) is a kernel memory management system de
 ### Requirements
 
 - **Hardware**: ARM64 server with Unified Bus support; cross-node deployments require UB links and decoder configuration for the actual topology.
-- **Version**: the current repository version is 1.2.0 (see [VERSION](VERSION)); the userspace library and kernel must be used as a matched pair.
+- **Version**: the current repository version is 1.2.1 (see [VERSION](VERSION)); the userspace library and kernel must be used as a matched pair.
 - **Kernel**: openEuler OLK-6.6 branch (validated against commit `eb444c5`) with the OBMM driver applied ([openEuler Kernel PR #19100](https://gitee.com/openeuler/kernel/pulls/19100)). The userspace library and kernel must use consistent core build options, especially the page size.
 - **Kernel command line**: configure `numa_remote` (use `numa_remote=preonline` for preimport) and `pmd_mapping` as required; use `rodata=full` when `PAGE_SIZE=64K`. See the deployment section of the [OBMM Kernel Module](doc/obmm.md) documentation.
 - **Kernel configuration**: `UB_UMMU_CORE`, `UB_UBUS`, `HISI_SOC_CACHE` and `TRANSPARENT_HUGEPAGE` must be enabled as built-in kernel configuration options and cannot be loaded with insmod/modprobe; UMMU core is built in as `ummu_core_builtin.o`, and there is no loadable module named `hisi_ummu_core`. Only `hisi_soc_hha` must be loaded additionally; when it is missing, cache flush returns `-EOPNOTSUPP` and export/import fail.
@@ -38,7 +38,7 @@ OBMM (Ownership Based Memory Management) is a kernel memory management system de
 
 ### Build and Install libobmm
 
-The repository has no top-level build script; build each component separately. `libobmm.h` includes the kernel UAPI header `<ub/obmm.h>`; install it from a kernel source tree matching the running kernel with `make headers_install INSTALL_HDR_PATH=<dir>`, and pass `-I<dir>/include` when compiling both libobmm and applications.
+The repository has no top-level build script; build each component separately. `libobmm.h` includes the kernel UAPI header `<ub/obmm.h>`, and the libobmm sources also include `<linux/hisi_ummu.h>` (in uapi since OLK-6.6 commit `f8291fecc3818`); install them from a kernel source tree matching the running kernel with `make headers_install INSTALL_HDR_PATH=<dir>`, and pass `-I<dir>/include` when compiling both libobmm and applications.
 
 ```sh
 cmake -S src/libobmm -B build/libobmm -DCMAKE_C_FLAGS="-I<dir>/include"
